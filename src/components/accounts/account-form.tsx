@@ -161,6 +161,20 @@ export function AccountForm({
         );
       }
 
+      if (mode === "create") {
+        setEmail("");
+        setLabel("");
+        setNotes("");
+        setDays(initialData?.days ?? 7);
+        setHours(initialData?.hours ?? 0);
+        setMinutes(initialData?.minutes ?? 0);
+        setExactDateTime("");
+        setNotificationsEnabled(initialData?.notificationsEnabled ?? true);
+        setNotifyAtReset(initialData?.notifyAtReset ?? true);
+        setOffsets(initialData?.reminderOffsetsSeconds ?? [86400, 21600, 3600]);
+      }
+
+      setSubmitting(false);
       router.push("/dashboard");
       router.refresh();
     } catch {
@@ -172,6 +186,7 @@ export function AccountForm({
   return (
     <form
       onSubmit={handleSubmit}
+      autoComplete="off"
       className="space-y-6 rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="grid gap-4 sm:grid-cols-2">
@@ -183,6 +198,7 @@ export function AccountForm({
             id="email"
             type="email"
             required
+            autoComplete="off"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="test@mail.com"

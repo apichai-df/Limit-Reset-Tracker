@@ -37,6 +37,10 @@ export default function LoginPage() {
         return;
       }
 
+      setUsername("");
+      setPassword("");
+      setIsSubmitting(false);
+
       if (data.mustChangePassword) {
         router.push("/change-password");
       } else if (data.role === "admin") {
@@ -66,7 +70,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
           <div>
             <label
               htmlFor="username"
@@ -80,7 +84,7 @@ export default function LoginPage() {
                 id="username"
                 name="username"
                 type="text"
-                autoComplete="username"
+                autoComplete="off"
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -103,7 +107,7 @@ export default function LoginPage() {
                 id="password"
                 name="password"
                 type="password"
-                autoComplete="current-password"
+                autoComplete="new-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

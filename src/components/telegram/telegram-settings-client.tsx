@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
+  Copy,
   ExternalLink,
   Loader2,
   Send,
@@ -116,6 +117,32 @@ export function TelegramSettingsClient({
     }
   }
 
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopyLink() {
+    if (!deepLink) return;
+    try {
+      await navigator.clipboard.writeText(deepLink);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError("ไม่สามารถคัดลอกลิงก์ได้ กรุณาคัดลอกด้วยตนเอง");
+    }
+  }
+
+  const telegramWebUrl = deepLink
+    ? (() => {
+        try {
+          const parsed = new URL(deepLink);
+          const startParam = parsed.searchParams.get("start") ?? "";
+          const cleanBot = botUsername.replace(/^@/, "").trim();
+          return `https://web.telegram.org/k/#?tgaddr=${encodeURIComponent(`tg://resolve?domain=${cleanBot}&start=${startParam}`)}`;
+        } catch {
+          return null;
+        }
+      })()
+    : null;
+
   const isConnected = Boolean(connection?.verified);
 
   return (
@@ -220,20 +247,49 @@ export function TelegramSettingsClient({
           </button>
 
           {deepLink && (
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/30">
+            <div className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/30">
               <p className="text-sm font-medium text-indigo-900 dark:text-indigo-200">
                 ลิงก์เชื่อมต่อพร้อมใช้งานแล้ว (หมดอายุเวลา{" "}
                 {formatBangkokDateTime(expiresAt)} น.)
               </p>
-              <a
-                href={deepLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-700"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                <span>เปิดใน Telegram</span>
-              </a>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={deepLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-700"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  <span>เปิดใน Telegram</span>
+                </a>
+                {telegramWebUrl && (
+                  <a
+                    href={telegramWebUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg border border-indigo-300 bg-white px-4 py-2 text-xs font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-neutral-900 dark:text-indigo-300 dark:hover:bg-indigo-950"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span>เปิดผ่าน Telegram Web</span>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-3.5 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>{copied ? "คัดลอกแล้ว!" : "คัดลอกลิงก์"}</span>
+                </button>
+              </div>
+              <p className="text-[11px] leading-relaxed text-indigo-800/80 dark:text-indigo-300/80">
+                หากกด &ldquo;เปิดใน Telegram&rdquo; บนคอมพิวเตอร์แล้วไม่มีอะไรเกิดขึ้น
+                (หรือขึ้น error <code>Failed to launch &apos;tg:&apos;</code> ใน Console)
+                แปลว่าเครื่องยังไม่ได้ติดตั้งแอป Telegram Desktop ครับ —
+                ให้กดปุ่ม <strong>เปิดผ่าน Telegram Web</strong> หรือกด{" "}
+                <strong>คัดลอกลิงก์</strong> ไปเปิดบนมือถือที่มีแอป Telegram แล้วกด{" "}
+                <strong>Start</strong> ได้เลย
+              </p>
             </div>
           )}
         </div>

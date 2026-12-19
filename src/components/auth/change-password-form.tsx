@@ -55,6 +55,10 @@ export function ChangePasswordForm({
         return;
       }
 
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setIsSubmitting(false);
       router.push(data.role === "admin" ? "/admin" : "/dashboard");
       router.refresh();
     } catch {
@@ -83,7 +87,7 @@ export function ChangePasswordForm({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
         <div>
           <label
             htmlFor="currentPassword"

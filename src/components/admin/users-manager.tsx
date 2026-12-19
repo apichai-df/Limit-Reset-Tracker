@@ -285,6 +285,7 @@ export function UsersManager({ initialUsers }: UsersManagerProps) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <form
             onSubmit={handleAddUser}
+            autoComplete="off"
             className="w-full max-w-md space-y-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl dark:border-neutral-800 dark:bg-neutral-900"
           >
             <h2 className="text-base font-bold">เพิ่มผู้ใช้ใหม่</h2>
@@ -336,7 +337,13 @@ export function UsersManager({ initialUsers }: UsersManagerProps) {
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setShowAdd(false)}
+                onClick={() => {
+                  setShowAdd(false);
+                  setUsername("");
+                  setDisplayName("");
+                  setPassword("");
+                  setRole("user");
+                }}
                 className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-medium dark:border-neutral-700"
               >
                 ยกเลิก
@@ -359,6 +366,7 @@ export function UsersManager({ initialUsers }: UsersManagerProps) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <form
             onSubmit={handleResetPassword}
+            autoComplete="off"
             className="w-full max-w-sm space-y-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl dark:border-neutral-800 dark:bg-neutral-900"
           >
             <h2 className="text-base font-bold">
@@ -380,7 +388,10 @@ export function UsersManager({ initialUsers }: UsersManagerProps) {
             <div className="flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setResetTarget(null)}
+                onClick={() => {
+                  setResetTarget(null);
+                  setNewPassword("");
+                }}
                 className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-medium dark:border-neutral-700"
               >
                 ยกเลิก
